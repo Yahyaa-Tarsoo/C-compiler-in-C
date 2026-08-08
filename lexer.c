@@ -32,7 +32,7 @@ static char peekc(struct lex_process* lex_process)
     return lex_process->function->peek_next_char(lex_process);
 }
 
-
+/*NUMBER TOKEN */
 
 char* read_num_str(struct lex_process* lex_process){
     char* num = NULL;
@@ -68,6 +68,7 @@ struct token* get_number_token(struct lex_process* lex_process){
     return get_token_for_num_value(lex_process, read_num(lex_process));
 }
 
+/* white space */
 struct token* handle_white_space(struct lex_process* lex_process){
     struct token* prevToken = vector_back_or_null(lex_process->token_vec);
     if(prevToken){
@@ -77,6 +78,31 @@ struct token* handle_white_space(struct lex_process* lex_process){
     return read_next_token(lex_process);
 
 }
+
+/* STRING TOKEN */
+
+struct token* get_string_token(struct lex_process* lex_process){
+    struct buffer* buffer = buffer_create();
+    char c = nextc(lex_process);
+    c = nextc(lex_process);
+    while(c != '"' && c!=EOF){
+        buffer_write(buffer,c);
+        c = nextc(lex_process);
+    }
+    if(c == EOF){
+        compiler_error(lex_process->compiler,"Missing closing quote");
+    }
+    buffer_write(buffer,0x00);
+
+    return create_token(lex_process, &(struct token){
+        .type = TOKEN_TYPE_STRING,
+        .cstr = buffer_ptr(buffer)
+    });
+
+}
+
+
+
 
 struct token* read_next_token(struct lex_process* lex_process){
     struct token* token = NULL;
@@ -89,6 +115,9 @@ struct token* read_next_token(struct lex_process* lex_process){
         case '\n':
         case '\t':
             token = handle_white_space(lex_process);
+            break;
+        case '"':
+            token = get_string_token(lex_process);
             break;
         case EOF:
             break;
