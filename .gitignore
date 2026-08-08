@@ -1,0 +1,10 @@
+# Compiled objects
+build/*.o
+build/helpers/*.o
+
+# Final binary
+main
+
+# Editor/OS junk
+.DS_Store
+*.swp
