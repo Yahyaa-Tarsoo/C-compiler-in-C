@@ -34,18 +34,23 @@ static char peekc(struct lex_process* lex_process)
 
 /*NUMBER TOKEN */
 
+/*
 char* read_num_str(struct lex_process* lex_process){
-    char* num = NULL;
     struct buffer* buffer = buffer_create();
     char c = peekc(lex_process);
     LEX_GETC_IF(buffer,c,c >= '0' && c <= '9',lex_process);
     buffer_write(buffer,0x00);
     return buffer_ptr(buffer);
-}
+}*/
 
 unsigned long long read_num(struct lex_process* lex_process){
-    char* s = read_num_str(lex_process);
-    return atoll(s);
+    struct buffer* buffer = buffer_create();
+    char c = peekc(lex_process);
+    LEX_GETC_IF(buffer,c,c >= '0' && c <= '9',lex_process);
+    buffer_write(buffer,0x00);
+    unsigned long long num = atoll((char*)buffer_ptr(buffer));
+    buffer_free(buffer);
+    return num;
 }
 
 struct token* create_token(struct lex_process* lex_process, struct token* _token) {
@@ -94,10 +99,17 @@ struct token* get_string_token(struct lex_process* lex_process){
     }
     buffer_write(buffer,0x00);
 
+    char* str = strdup((char*)buffer_ptr(buffer));
+    buffer_free(buffer);
     return create_token(lex_process, &(struct token){
         .type = TOKEN_TYPE_STRING,
-        .cstr = buffer_ptr(buffer)
+        .cstr = str
     });
+
+}
+
+/* OPERATOR TOKEN */
+struct token* get_operator_token(struct lex_process* lex_process){
 
 }
 
@@ -119,6 +131,8 @@ struct token* read_next_token(struct lex_process* lex_process){
         case '"':
             token = get_string_token(lex_process);
             break;
+        OPERATORS:
+            token = get_operator_token(lex_process);
         case EOF:
             break;
         default:

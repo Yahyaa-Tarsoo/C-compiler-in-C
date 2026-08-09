@@ -75,7 +75,8 @@ struct lex_process{
 #define NUMBER_CASES \
     case '0': case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': case '9' \
 
-
+#define OPERATORS \
+    case '+': case '-': case '/': case '*'\
 
 enum{
     COMPILER_FILE_COMPILED_OK,
